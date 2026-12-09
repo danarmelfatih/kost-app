@@ -1,0 +1,57 @@
+# =============================================================
+# FILE   : docker-compose.yml
+# FUNGSI : Mendefinisikan service yang berjalan bersama:
+#            - db  : PostgreSQL 16
+#            - api : backend Express (Bun)
+#          (Nginx untuk frontend + HTTPS ditambahkan saat tahap deploy.)
+# DIJALANKAN : docker compose up -d --build
+# NILAI ${...} dibaca dari file .env di folder yang sama
+# =============================================================
+
+name: kost-app # nama project compose, supaya nama container/volume tidak bentrok
+
+services:
+  # ---------- DATABASE ----------
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped # auto-restart jika container gagal (syarat recovery)
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data # data tetap ada walau container dihapus
+    ports:
+      # 127.0.0.1 = hanya bisa diakses dari laptop sendiri, bukan dari jaringan.
+      # Kiri = port host (5434), kanan = port di dalam container (5432).
+      - "127.0.0.1:${DB_HOST_PORT}:5432"
+    healthcheck:
+      # Dicek berkala; api baru start setelah db "healthy"
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------- BACKEND API ----------
+  api:
+    build: ./backend # dibangun dari backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy # tunggu database siap
+    environment:
+      NODE_ENV: ${NODE_ENV}
+      PORT: 3000 # port DI DALAM container
+      # Host "db" = nama service di atas (Docker menyediakan DNS internal),
+      # port 5432 = port internal PostgreSQL, bukan 5434
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGIN: ${CORS_ORIGIN}
+    volumes:
+      - uploads:/app/uploads # bukti pembayaran tetap tersimpan
+    ports:
+      - "127.0.0.1:${API_HOST_PORT}:3000" # akses dari laptop: localhost:3001
+
+volumes:
+  pgdata:
+  uploads:
