@@ -29,7 +29,10 @@ export const updateRoomSchema = z
 
 // Parameter URL /:id harus bilangan bulat positif
 export const idParamSchema = z.object({
-  id: z.coerce.number().int().positive("ID tidak valid"),
+  id: z.coerce
+  .number({ error: "ID harus berupa angka" })
+  .int("ID tidak valid")
+  .positive("ID tidak valid"),
 });
 
 // Query string GET /api/rooms?status=kosong

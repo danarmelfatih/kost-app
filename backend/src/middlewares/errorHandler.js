@@ -23,10 +23,11 @@ export const notFound = (req, res) => {
 export const errorHandler = (err, req, res, next) => {
   // 1) Error validasi input dari zod -> 400 + detail per field
   if (err instanceof ZodError) {
+    const { formErrors, fieldErrors } = z.flattenErrors(err);
     return res.status(400).json({
       success: false,
-      message: "Data tidak valid",
-      errors: z.flattenError(err).fieldErrors,
+      message: formErrors[0] ?? "Data tidak valid",
+      errors: fieldErrors,
     });
   }
 

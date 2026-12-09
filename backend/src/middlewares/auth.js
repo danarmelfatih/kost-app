@@ -26,14 +26,17 @@ export const authenticate = async (req, res, next) => {
   try {
     payload = jwt.verify(token, env.JWT_SECRET);
   } catch {
-    throw new HttpError(401, "Sesi tidak valid atau sudah berakhir, silakan login ulang");
+    throw new HttpError(
+      401,
+      "Sesi tidak valid atau sudah berakhir, silahkan login ulang",
+    );
   }
 
   // 3) Cek ke database: user masih ada dan aktif? (token lama dari akun
   //    yang sudah dinonaktifkan tidak boleh tetap berlaku)
   const { rows } = await query(
     "SELECT id, name, email, phone, role, is_active FROM users WHERE id = $1",
-    [payload.sub]
+    [payload.sub],
   );
   const user = rows[0];
   if (!user || !user.is_active) throw new HttpError(401, "Akun tidak valid");
