@@ -1,29 +1,31 @@
 // =============================================================
 // FILE   : src/routes/index.js
-// FUNGSI : Pintu masuk (router utama) semua endpoint API. Saat ini baru
-//          berisi /health; route lain (auth, rooms, tenants, invoices,
-//          payments, dashboard) akan didaftarkan di sini satu per satu.
+// FUNGSI : Pintu masuk (router utama) semua endpoint API. Setiap modul
+//          mendaftarkan route-nya di sini dengan sebuah prefix URL.
+//          Saat ini berisi: /health, /auth, dan /rooms.
 // DIPANGGIL OLEH : app.js, dipasang di prefix "/api"
-//                  (jadi URL lengkapnya: /api/health)
-// ARAH   : Meneruskan request ke controller masing-masing modul nanti;
-//          untuk /health langsung mengecek koneksi ke database
+// ARAH   : /health -> cek koneksi database
+//          /auth   -> auth.routes.js  -> auth.controller.js
+//          /rooms  -> rooms.routes.js -> room.controller.js
 // =============================================================
 
 import { Router } from "express";
 import { query } from "../config/db.js";
+import authRoutes from "./auth.routes.js";
+import roomRoutes from "./rooms.routes.js";
 
 const router = Router();
 
 // GET /api/health
-// Dipakai untuk memastikan API dan database hidup (cek manual, monitoring,
-// dan nanti healthcheck Docker). Express 5 menangani error async otomatis.
 router.get("/health", async (req, res) => {
   await query("SELECT 1"); // kalau database mati, error diteruskan ke errorHandler
   res.json({ success: true, status: "ok", db: "connected" });
 });
 
-// Contoh pendaftaran route modul lain (diaktifkan saat filenya dibuat):
-// import authRoutes from "./auth.routes.js";
-// router.use("/auth", authRoutes);
+router.use("/auth", authRoutes); // /api/auth/...
+router.use("/rooms", roomRoutes); // /api/rooms/...
+
+// Modul berikutnya didaftarkan di sini dengan pola yang sama:
+// router.use("/tenants", tenantRoutes);
 
 export default router;
