@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pembayaran — Kost App</title>
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="owner-sidebar"></aside>
+      <div class="backdrop"></div>
+      <div class="main">
+        <header class="topbar">
+          <button class="btn btn-ghost menu-btn" aria-label="Buka menu">☰</button>
+          <h1>Pembayaran</h1>
+        </header>
+
+        <main class="content">
+          <div class="page-head">
+            <div>
+              <h2>Verifikasi pembayaran</h2>
+              <p>Periksa bukti transfer, lalu konfirmasi atau tolak.</p>
+            </div>
+            <select class="select" id="status-filter" style="max-width: 200px">
+              <option value="menunggu">Menunggu konfirmasi</option>
+              <option value="">Semua status</option>
+              <option value="dikonfirmasi">Dikonfirmasi</option>
+              <option value="ditolak">Ditolak</option>
+            </select>
+          </div>
+
+          <section class="card">
+            <div id="payments-list" aria-live="polite"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/assets/js/pages/payments.js"></script>
+  </body>
+</html>

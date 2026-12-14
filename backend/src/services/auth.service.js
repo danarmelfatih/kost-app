@@ -13,6 +13,7 @@ import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
 import { pool, query } from "../config/db.js";
 import { HttpError } from "../utils/httpError.js";
+import { logger } from "../utils/logger.js";
 
 // Kolom yang BOLEH dikirim ke client. password_hash tidak pernah ikut.
 const PUBLIC_COLUMNS = "id, name, email, phone, role";
@@ -51,6 +52,7 @@ export const registerOwner = async ({ name, email, phone, password, propertyName
     );
 
     await client.query("COMMIT");
+    logger.info(`[auth] pemilik baru terdaftar: ${user.email}`);
     return { user, token: signToken(user) };
   } catch (err) {
     await client.query("ROLLBACK");
@@ -59,6 +61,29 @@ export const registerOwner = async ({ name, email, phone, password, propertyName
     throw err;
   } finally {
     client.release();
+  }
+};
+
+// ---------- REGISTER PENGHUNI (MANDIRI) ----------
+// Membuat akun login role 'tenant' saja (tanpa kamar). Pemilik yang nanti
+// menempatkan penghuni ke kamar lewat menu Penghuni; akun ini akan dipakai ulang.
+export const registerTenant = async ({ name, email, phone, password }) => {
+  const passwordHash = await bcrypt.hash(password, 10);
+
+  try {
+    const { rows } = await query(
+      `INSERT INTO users (name, email, phone, password_hash, role)
+       VALUES ($1, $2, $3, $4, 'tenant')
+       RETURNING ${PUBLIC_COLUMNS}`,
+      [name, email, phone ?? null, passwordHash]
+    );
+    const user = rows[0];
+    logger.info(`[auth] penghuni baru terdaftar: ${user.email}`);
+    return { user, token: signToken(user) };
+  } catch (err) {
+    // 23505 = pelanggaran unique (index email di migrasi 002)
+    if (err.code === "23505") throw new HttpError(409, "Email sudah terdaftar");
+    throw err;
   }
 };
 
@@ -75,11 +100,18 @@ export const login = async ({ email, password }) => {
   const match = await bcrypt.compare(password, user ? user.password_hash : DUMMY_HASH);
 
   // Pesan sengaja sama untuk "email salah" dan "password salah"
-  if (!user || !match) throw new HttpError(401, "Email atau password salah");
-  if (!user.is_active) throw new HttpError(403, "Akun dinonaktifkan");
+  if (!user || !match) {
+    logger.warn(`[auth] login gagal: ${email}`);
+    throw new HttpError(401, "Email atau password salah");
+  }
+  if (!user.is_active) {
+    logger.warn(`[auth] login ditolak (akun nonaktif): ${email}`);
+    throw new HttpError(403, "Akun dinonaktifkan");
+  }
 
   delete user.password_hash; // jangan bocor ke respons
   delete user.is_active;
+  logger.info(`[auth] login ${user.role}: ${user.email}`);
   return { user, token: signToken(user) };
 };
 

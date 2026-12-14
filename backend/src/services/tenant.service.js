@@ -30,17 +30,24 @@ const SELECT_TENANT = `
 `;
 
 // ---------- LIST ----------
-export const listTenants = async (ownerId, { status }) => {
+export const listTenants = async (ownerId, { status, q }) => {
   const propertyId = await getOwnerPropertyId(ownerId);
 
   const params = [propertyId];
-  let sql = `${SELECT_TENANT} WHERE r.property_id = $1`;
+  const conditions = ["r.property_id = $1"];
   if (status) {
     params.push(status);
-    sql += ` AND t.status = $2`;
+    conditions.push(`t.status = $${params.length}`);
+  }
+  if (q) {
+    params.push(`%${q}%`);
+    conditions.push(
+      `(u.name ILIKE $${params.length} OR u.email ILIKE $${params.length})`
+    );
   }
   // 'aktif' tampil sebelum 'keluar', lalu urut nomor kamar
-  sql += " ORDER BY t.status, length(r.room_number), r.room_number";
+  const sql = `${SELECT_TENANT} WHERE ${conditions.join(" AND ")}
+               ORDER BY t.status, length(r.room_number), r.room_number`;
 
   const { rows } = await query(sql, params);
   return rows;
@@ -57,6 +64,87 @@ export const getTenant = async (ownerId, tenantId) => {
   );
   if (!rows[0]) throw new HttpError(404, "Penghuni tidak ditemukan");
   return rows[0];
+};
+
+// ---------- PENGHUNI MANDIRI BELUM DITEMPATKAN ----------
+// Akun role tenant yang sudah register sendiri tetapi belum punya baris di
+// tabel tenants (belum ada kamar). Muncul di panel pemilik untuk ditempatkan.
+export const listUnassignedTenants = async (ownerId, { q } = {}) => {
+  const params = [];
+  const conditions = [
+    "u.role = 'tenant'",
+    "NOT EXISTS (SELECT 1 FROM tenants t WHERE t.user_id = u.id)",
+  ];
+  if (q) {
+    params.push(`%${q}%`);
+    conditions.push(`(u.name ILIKE $${params.length} OR u.email ILIKE $${params.length})`);
+  }
+  const { rows } = await query(
+    `SELECT u.id AS user_id, u.name, u.email, u.phone,
+            to_char(u.created_at, 'YYYY-MM-DD') AS registered_at
+     FROM users u
+     WHERE ${conditions.join(" AND ")}
+     ORDER BY u.created_at DESC`,
+    params
+  );
+  return rows;
+};
+
+// ---------- TEMPATKAN AKUN YANG SUDAH ADA ----------
+// Dipakai untuk penghuni yang daftar mandiri: akun tidak dibuat ulang dan
+// kata sandinya tidak berubah. Hanya membuat relasi ke kamar.
+export const placeExistingTenant = async (ownerId, { userId, roomId, checkInDate, dueDay }) => {
+  const propertyId = await getOwnerPropertyId(ownerId);
+  const due = dueDay ?? Math.min(Number(checkInDate.slice(8, 10)), 28);
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    const roomResult = await client.query(
+      "SELECT id, status FROM rooms WHERE id = $1 AND property_id = $2 FOR UPDATE",
+      [roomId, propertyId]
+    );
+    const room = roomResult.rows[0];
+    if (!room) throw new HttpError(404, "Kamar tidak ditemukan");
+    if (room.status !== "kosong") throw new HttpError(409, "Kamar sudah terisi");
+
+    const userResult = await client.query(
+      "SELECT id, role FROM users WHERE id = $1",
+      [userId]
+    );
+    const acc = userResult.rows[0];
+    if (!acc || acc.role !== "tenant") throw new HttpError(404, "Penghuni tidak ditemukan");
+
+    const occupied = await client.query(
+      "SELECT 1 FROM tenants WHERE user_id = $1",
+      [userId]
+    );
+    if (occupied.rows[0]) throw new HttpError(409, "Penghuni sudah menempati kamar");
+
+    const tenantResult = await client.query(
+      `INSERT INTO tenants (user_id, room_id, check_in_date, due_day)
+       VALUES ($1, $2, $3, $4) RETURNING id`,
+      [userId, roomId, checkInDate, due]
+    );
+    await client.query("UPDATE rooms SET status = 'terisi' WHERE id = $1", [roomId]);
+    await client.query("COMMIT");
+
+    return getTenant(ownerId, tenantResult.rows[0].id);
+  } catch (err) {
+    await client.query("ROLLBACK");
+    if (err.code === "23505") {
+      if (err.constraint === "tenants_one_active_per_room") {
+        throw new HttpError(409, "Kamar sudah terisi");
+      }
+      if (err.constraint === "tenants_one_active_per_user") {
+        throw new HttpError(409, "Penghuni sudah menempati kamar");
+      }
+    }
+    throw err;
+  } finally {
+    client.release();
+  }
 };
 
 // ---------- DAFTARKAN PENGHUNI ----------
@@ -83,18 +171,41 @@ export const createTenant = async (ownerId, input) => {
     if (!room) throw new HttpError(404, "Kamar tidak ditemukan");
     if (room.status !== "kosong") throw new HttpError(409, "Kamar sudah terisi");
 
-    // 2) Buat akun login penghuni (role tenant)
-    const userResult = await client.query(
-      `INSERT INTO users (name, email, phone, password_hash, role)
-       VALUES ($1, $2, $3, $4, 'tenant') RETURNING id`,
-      [input.name, input.email, input.phone ?? null, passwordHash]
+    // 2) Akun login penghuni:
+    //    - Jika email sudah mendaftar sendiri (role tenant) dan belum punya
+    //      kamar aktif, pakai ulang akun itu (jangan buat/ubah password).
+    //    - Jika email milik owner atau sudah punya kamar aktif -> tolak.
+    //    - Jika email baru -> buat akun baru seperti biasa.
+    let userId;
+    const existing = await client.query(
+      "SELECT id, role FROM users WHERE lower(email) = lower($1)",
+      [input.email]
     );
+    if (existing.rows[0]) {
+      const acc = existing.rows[0];
+      if (acc.role !== "tenant") throw new HttpError(409, "Email sudah terdaftar");
+      const activeTenancy = await client.query(
+        "SELECT 1 FROM tenants WHERE user_id = $1 AND status = 'aktif'",
+        [acc.id]
+      );
+      if (activeTenancy.rows[0]) {
+        throw new HttpError(409, "Penghuni ini sudah menempati kamar");
+      }
+      userId = acc.id;
+    } else {
+      const userResult = await client.query(
+        `INSERT INTO users (name, email, phone, password_hash, role)
+         VALUES ($1, $2, $3, $4, 'tenant') RETURNING id`,
+        [input.name, input.email, input.phone || null, passwordHash]
+      );
+      userId = userResult.rows[0].id;
+    }
 
     // 3) Buat data penghuni yang menghubungkan akun dengan kamar
     const tenantResult = await client.query(
       `INSERT INTO tenants (user_id, room_id, check_in_date, due_day)
        VALUES ($1, $2, $3, $4) RETURNING id`,
-      [userResult.rows[0].id, input.roomId, input.checkInDate, dueDay]
+      [userId, input.roomId, input.checkInDate, dueDay]
     );
 
     // 4) Ubah status kamar menjadi terisi
@@ -125,19 +236,35 @@ export const createTenant = async (ownerId, input) => {
 export const updateTenant = async (ownerId, tenantId, data) => {
   const tenant = await getTenant(ownerId, tenantId); // cek kepemilikan + 404
 
+  // Bangun SET hanya untuk field yang dikirim. Dengan begitu string kosong
+  // pada phone benar-benar menghapus nomor (bukan diabaikan seperti COALESCE).
+  const userSets = [];
+  const userParams = [];
+  if (data.name !== undefined) {
+    userParams.push(data.name);
+    userSets.push(`name = $${userParams.length}`);
+  }
+  if (data.phone !== undefined) {
+    userParams.push(data.phone || null);
+    userSets.push(`phone = $${userParams.length}`);
+  }
+
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    // COALESCE($1, kolom): jika field tidak dikirim (null), nilai lama dipertahankan
-    await client.query(
-      `UPDATE users SET name = COALESCE($1, name), phone = COALESCE($2, phone)
-       WHERE id = $3`,
-      [data.name ?? null, data.phone ?? null, tenant.user_id]
-    );
-    await client.query(
-      "UPDATE tenants SET due_day = COALESCE($1, due_day) WHERE id = $2",
-      [data.dueDay ?? null, tenantId]
-    );
+    if (userSets.length) {
+      userParams.push(tenant.user_id);
+      await client.query(
+        `UPDATE users SET ${userSets.join(", ")} WHERE id = $${userParams.length}`,
+        userParams
+      );
+    }
+    if (data.dueDay !== undefined) {
+      await client.query("UPDATE tenants SET due_day = $1 WHERE id = $2", [
+        data.dueDay,
+        tenantId,
+      ]);
+    }
     await client.query("COMMIT");
   } catch (err) {
     await client.query("ROLLBACK");
@@ -193,5 +320,21 @@ export const checkoutTenant = async (ownerId, tenantId, { checkOutDate }) => {
     client.release();
   }
 
-  return getTenant(ownerId, tenantId);
+  // Peringatan tunggakan: checkout tetap boleh, tetapi pemilik diberi tahu
+  // tagihan yang belum lunas agar tidak terlupakan (keputusan produk).
+  const tenant = await getTenant(ownerId, tenantId);
+  const { rows: unpaid } = await query(
+    `SELECT i.id, i.period_month, i.period_year, i.amount::float8 AS amount, i.status,
+            to_char(i.due_date, 'YYYY-MM-DD') AS due_date
+     FROM invoices i
+     WHERE i.tenant_id = $1 AND i.status IN ('belum_bayar', 'menunggu_konfirmasi', 'terlambat')
+     ORDER BY i.period_year, i.period_month`,
+    [tenantId]
+  );
+  return {
+    ...tenant,
+    unpaidInvoices: unpaid,
+    unpaidCount: unpaid.length,
+    unpaidTotal: unpaid.reduce((sum, inv) => sum + Number(inv.amount), 0),
+  };
 };

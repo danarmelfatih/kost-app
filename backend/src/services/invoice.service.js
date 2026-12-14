@@ -107,6 +107,12 @@ export const createInvoice = async (ownerId, input) => {
   const dueDate =
     input.dueDate ?? `${input.periodYear}-${pad(input.periodMonth)}-${pad(tenant.due_day)}`;
 
+  // Tagihan Rp0 tidak bisa dibayar (constraint payments.amount > 0), jadi tolak
+  // sejak awal agar tidak ada tagihan yang menggantung tanpa jalan penyelesaian.
+  if (!(Number(amount) > 0)) {
+    throw new HttpError(400, "Nominal tagihan harus lebih dari 0");
+  }
+
   try {
     // Jika jatuh tempo sudah lewat, langsung berstatus "terlambat"
     const result = await query(
@@ -148,9 +154,10 @@ export const generateInvoices = async ({ propertyId = null } = {}) => {
        SELECT p.period_start + (t.due_day - 1) AS due_date
      ) d                                                         -- tanggal jatuh tempo periode itu
      WHERE t.status = 'aktif'
-       AND d.due_date >= t.check_in_date
-       AND d.due_date <= ${TODAY} + $1::int
-       AND ($2::bigint IS NULL OR r.property_id = $2::bigint)
+        AND r.price > 0                                            -- kamar tanpa harga tidak ditagih
+        AND d.due_date >= t.check_in_date
+        AND d.due_date <= ${TODAY} + $1::int
+        AND ($2::bigint IS NULL OR r.property_id = $2::bigint)
      ON CONFLICT (tenant_id, period_month, period_year) DO NOTHING`,
     [LEAD_DAYS, propertyId]
   );

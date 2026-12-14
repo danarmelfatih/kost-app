@@ -27,7 +27,7 @@ export const createInvoiceSchema = z.object({
     .max(2100, "Tahun tidak valid"),
   amount: z.coerce
     .number({ error: "amount harus berupa angka" })
-    .min(0, "Nominal tidak boleh negatif")
+    .positive("Nominal harus lebih dari 0")
     .max(100_000_000)
     .optional(),
   dueDate: dateString.optional(),

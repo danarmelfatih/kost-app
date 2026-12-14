@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kamar — Kost App</title>
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="owner-sidebar"></aside>
+      <div class="backdrop"></div>
+      <div class="main">
+        <header class="topbar">
+          <button class="btn btn-ghost menu-btn" aria-label="Buka menu">☰</button>
+          <h1>Kamar</h1>
+        </header>
+
+        <main class="content">
+          <div class="page-head">
+            <div>
+              <h2>Daftar kamar</h2>
+              <p>Kelola kamar, harga sewa, dan fasilitasnya.</p>
+            </div>
+            <button class="btn btn-primary" id="add-btn" type="button">+ Tambah kamar</button>
+          </div>
+
+          <section class="card hidden" id="form-card" style="margin-bottom: 16px">
+            <div class="card-head">
+              <h2 id="form-title">Tambah kamar</h2>
+              <button class="btn btn-ghost btn-sm" id="cancel-btn" type="button">Tutup</button>
+            </div>
+            <form id="room-form" novalidate>
+              <input type="hidden" id="room-id" />
+              <div class="form-grid">
+                <div class="field">
+                  <label for="room-number">Nomor kamar</label>
+                  <input class="input" id="room-number" required maxlength="20" placeholder="Contoh: A1" />
+                </div>
+                <div class="field">
+                  <label for="room-type">Tipe kamar</label>
+                  <input class="input" id="room-type" maxlength="50" placeholder="Contoh: AC + kamar mandi dalam" />
+                </div>
+                <div class="field">
+                  <label for="room-price">Harga sewa / bulan (Rp)</label>
+                  <input class="input" id="room-price" type="number" min="0" step="50000" required placeholder="800000" />
+                </div>
+                <div class="field">
+                  <label for="room-facilities">Fasilitas</label>
+                  <input class="input" id="room-facilities" maxlength="500" placeholder="Kasur, lemari, wifi" />
+                </div>
+              </div>
+              <p class="form-error" id="form-error" role="alert"></p>
+              <div class="row">
+                <button class="btn btn-primary" id="save-btn" type="submit">Simpan</button>
+                <button class="btn" id="reset-btn" type="button">Batal</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card">
+            <div id="rooms-list" aria-live="polite"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/assets/js/pages/rooms.js"></script>
+  </body>
+</html>

@@ -36,6 +36,15 @@ export const registerSchema = z.object({
   propertyName: z.string().trim().min(2, "Nama kos minimal 2 karakter").max(120),
 });
 
+// Body POST /api/auth/register/tenant (pendaftaran akun penghuni mandiri).
+// Tidak ada propertyName: akun saja; pemilik yang kemudian menempatkan ke kamar.
+export const registerTenantSchema = z.object({
+  name: z.string().trim().min(2, "Nama minimal 2 karakter").max(100),
+  email,
+  phone,
+  password,
+});
+
 // Body POST /api/auth/login
 export const loginSchema = z.object({
   email,

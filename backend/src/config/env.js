@@ -28,6 +28,19 @@ const schema = z.object({
 
   // Asal (origin) frontend yang diizinkan memanggil API (dipakai CORS di app.js)
   CORS_ORIGIN: z.string().default("http://localhost:8083"),
+
+  // --- Email (opsional) ---
+  // Jika SMTP_HOST kosong: di development email hanya dicatat ke log (tidak
+  // benar-benar terkirim); di production server menolak kirim sampai diisi.
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().default(587),
+  SMTP_SECURE: z
+    .string()
+    .default("false")
+    .transform((v) => v === "true"),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  MAIL_FROM: z.string().default("Kost App <no-reply@kost-app.local>"),
 });
 
 // safeParse tidak melempar error, tapi mengembalikan hasil sukses/gagal

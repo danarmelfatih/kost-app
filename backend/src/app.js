@@ -26,8 +26,22 @@ app.set("trust proxy", 1);
 // Helmet: menambah header keamanan HTTP standar
 app.use(helmet());
 
-// CORS: hanya frontend yang terdaftar di CORS_ORIGIN yang boleh memanggil API
-app.use(cors({ origin: env.CORS_ORIGIN }));
+// CORS: di production hanya origin yang terdaftar di CORS_ORIGIN (boleh lebih
+// dari satu, dipisah koma) yang boleh memanggil API. Di development semua
+// origin lokal diizinkan agar UI bisa dibuka lewat localhost, 127.0.0.1, atau IP LAN.
+const allowedOrigins = env.CORS_ORIGIN.split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Tanpa Origin: permintaan langsung (curl, health check) tetap dilayani
+      if (!origin || env.NODE_ENV !== "production") return callback(null, true);
+      return callback(null, allowedOrigins.includes(origin));
+    },
+  })
+);
 
 // Membaca body request berformat JSON (dibatasi 1 MB).
 // Upload file bukti bayar ditangani multer di middlewares/upload.js nanti.

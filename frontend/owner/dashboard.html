@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard — Kost App</title>
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="owner-sidebar"></aside>
+      <div class="backdrop"></div>
+      <div class="main">
+        <header class="topbar">
+          <button class="btn btn-ghost menu-btn" aria-label="Buka menu">☰</button>
+          <h1>Dashboard</h1>
+        </header>
+
+        <main class="content">
+          <div class="page-head">
+            <div>
+              <h2>Ringkasan kos Anda</h2>
+              <p>Pantau pemasukan, kamar, dan tunggakan dalam satu tampilan.</p>
+            </div>
+            <button class="btn" id="refresh-btn" type="button">Muat ulang</button>
+          </div>
+
+          <div class="grid cols-4" aria-live="polite">
+            <div class="stat accent">
+              <div class="label">Pemasukan bulan ini</div>
+              <div class="value" id="stat-income">—</div>
+              <div class="sub" id="stat-income-sub">Tagihan lunas periode ini</div>
+            </div>
+            <div class="stat ok">
+              <div class="label">Kamar terisi</div>
+              <div class="value" id="stat-occupied">—</div>
+              <div class="sub" id="stat-occupied-sub">dari total kamar</div>
+            </div>
+            <div class="stat danger">
+              <div class="label">Penunggak aktif</div>
+              <div class="value" id="stat-delinquent">—</div>
+              <div class="sub" id="stat-delinquent-sub">penghuni menunggak</div>
+            </div>
+            <div class="stat warn">
+              <div class="label">Menunggu konfirmasi</div>
+              <div class="value" id="stat-pending">—</div>
+              <div class="sub">bukti pembayaran</div>
+            </div>
+          </div>
+
+          <div class="grid side" style="margin-top: 16px">
+            <section class="card">
+              <div class="card-head">
+                <h2>Penunggak aktif</h2>
+                <a class="small" href="/owner/invoices.html?status=terlambat">Lihat tagihan</a>
+              </div>
+              <div id="delinquents"></div>
+            </section>
+
+            <div class="stack">
+              <section class="card">
+                <div class="card-head"><h2>Status kamar</h2></div>
+                <div id="rooms-summary"></div>
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <h2>Perlu dikonfirmasi</h2>
+                  <a class="small" href="/owner/payments.html?status=menunggu">Buka</a>
+                </div>
+                <div id="pending"></div>
+              </section>
+
+              <section class="card">
+                <div class="card-head"><h2>Tunggakan historis</h2></div>
+                <div id="exited-debt"></div>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/assets/js/pages/dashboard.js"></script>
+  </body>
+</html>

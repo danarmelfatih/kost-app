@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bayar — Kost App</title>
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="app-sidebar"></aside>
+      <div class="backdrop"></div>
+      <div class="main">
+        <header class="topbar">
+          <button class="btn btn-ghost menu-btn" aria-label="Buka menu">☰</button>
+          <h1>Bayar</h1>
+        </header>
+
+        <main class="content">
+          <div class="page-head">
+            <div>
+              <h2>Upload bukti pembayaran</h2>
+              <p>Unggah bukti transfer agar pemilik dapat mengonfirmasi.</p>
+            </div>
+            <a class="btn" href="/tenant/home.html">Kembali</a>
+          </div>
+
+          <section class="card">
+            <form id="upload-form" novalidate>
+              <div class="field">
+                <label for="invoice-select">Tagihan</label>
+                <select class="select" id="invoice-select"></select>
+                <div class="hint" id="invoice-info"></div>
+              </div>
+              <div class="field">
+                <label for="proof">Bukti transfer</label>
+                <input class="input" id="proof" type="file" accept="image/jpeg,image/png,application/pdf" />
+                <span class="hint">Format JPG, PNG, atau PDF. Maksimal 2 MB.</span>
+              </div>
+              <div class="field">
+                <label for="note">Catatan (opsional)</label>
+                <textarea class="textarea" id="note" maxlength="500" placeholder="Contoh: transfer dari BCA a.n. Budi"></textarea>
+              </div>
+              <p class="form-error" id="upload-error" role="alert"></p>
+              <div class="row">
+                <button class="btn btn-primary" id="upload-btn" type="submit">Kirim bukti</button>
+              </div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/assets/js/pages/tenant-upload.js"></script>
+  </body>
+</html>

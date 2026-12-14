@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Daftar Penghuni — Kost App</title>
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+  </head>
+  <body>
+    <main class="auth">
+      <section class="auth-card">
+        <a class="brand" href="/index.html">
+          <span class="brand-mark">K</span>
+          <span class="brand-name">Kost App<small>Manajemen kos jadi mudah</small></span>
+        </a>
+
+        <h1 style="margin-bottom: 6px">Daftar sebagai penghuni</h1>
+        <p class="muted small" style="margin-bottom: 20px">
+          Buat akun untuk melihat tagihan dan mengunggah bukti pembayaran. Setelah punya akun, pemilik kos akan menempatkan Anda ke kamar.
+        </p>
+
+        <form id="register-form" novalidate>
+          <div class="field">
+            <label for="name">Nama lengkap</label>
+            <input
+              class="input"
+              id="name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              placeholder="Nama Anda"
+              maxlength="100"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input
+              class="input"
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="username"
+              placeholder="nama@email.com"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="phone">Nomor HP <span class="muted small">(opsional)</span></label>
+            <input
+              class="input"
+              id="phone"
+              name="phone"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              placeholder="08123456789"
+            />
+          </div>
+          <div class="field">
+            <label for="password">Kata sandi</label>
+            <input
+              class="input"
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              placeholder="Minimal 8 karakter"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="confirm">Ulangi kata sandi</label>
+            <input
+              class="input"
+              id="confirm"
+              name="confirm"
+              type="password"
+              autocomplete="new-password"
+              placeholder="••••••••"
+              required
+            />
+          </div>
+          <p class="form-error" id="register-error" role="alert"></p>
+          <button class="btn btn-primary btn-block" id="register-submit" type="submit">
+            Daftar
+          </button>
+        </form>
+
+        <p class="muted small" style="margin-top: 16px; text-align: center">
+          Sudah punya akun? <a href="/login.html">Masuk</a>
+        </p>
+      </section>
+    </main>
+
+    <script type="module" src="/assets/js/register.js"></script>
+  </body>
+</html>

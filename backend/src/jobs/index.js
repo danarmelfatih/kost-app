@@ -12,6 +12,7 @@
 
 import cron from "node-cron";
 import { generateInvoices, markOverdueInvoices } from "../services/invoice.service.js";
+import { runSendReminders } from "./sendReminders.js";
 import { logger } from "../utils/logger.js";
 
 // Satu putaran tugas. try/catch wajib: error di job tidak boleh mematikan server.
@@ -29,6 +30,10 @@ export const startJobs = () => {
   // "5 0 * * *" = setiap hari pukul 00:05, memakai zona waktu Indonesia (WIB)
   cron.schedule("5 0 * * *", () => runInvoiceJobs("harian"), { timezone: "Asia/Jakarta" });
   logger.info("Cron job terdaftar: tagihan harian pukul 00:05 WIB");
+
+  // "0 8 * * *" = setiap hari pukul 08:00 WIB, setelah penandaan terlambat.
+  cron.schedule("0 8 * * *", () => runSendReminders("harian"), { timezone: "Asia/Jakarta" });
+  logger.info("Cron job terdaftar: pengingat email harian pukul 08:00 WIB");
 
   runInvoiceJobs("startup"); // kejar jadwal yang mungkin terlewat
 };

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tagihan — Kost App</title>
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="owner-sidebar"></aside>
+      <div class="backdrop"></div>
+      <div class="main">
+        <header class="topbar">
+          <button class="btn btn-ghost menu-btn" aria-label="Buka menu">☰</button>
+          <h1>Tagihan</h1>
+        </header>
+
+        <main class="content">
+          <div class="page-head">
+            <div>
+              <h2>Tagihan sewa</h2>
+              <p>Buat tagihan bulanan, pantau status, dan catat pembayaran tunai.</p>
+            </div>
+            <div class="row">
+              <button class="btn" id="generate-btn" type="button">Sinkronkan bulan ini</button>
+              <button class="btn btn-primary" id="add-btn" type="button">+ Tagihan manual</button>
+            </div>
+          </div>
+
+          <section class="card hidden" id="form-card" style="margin-bottom: 16px">
+            <div class="card-head">
+              <h2>Tagihan manual</h2>
+              <button class="btn btn-ghost btn-sm" id="cancel-btn" type="button">Tutup</button>
+            </div>
+            <form id="invoice-form" novalidate>
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="i-tenant">Penghuni aktif</label>
+                  <select class="select" id="i-tenant"></select>
+                </div>
+                <div class="field">
+                  <label for="i-month">Bulan</label>
+                  <select class="select" id="i-month"></select>
+                </div>
+                <div class="field">
+                  <label for="i-year">Tahun</label>
+                  <input class="input" id="i-year" type="number" min="2024" max="2100" />
+                </div>
+                <div class="field">
+                  <label for="i-amount">Nominal (opsional)</label>
+                  <input class="input" id="i-amount" type="number" min="0" step="50000" placeholder="Kosong = harga kamar" />
+                </div>
+                <div class="field">
+                  <label for="i-duedate">Jatuh tempo (opsional)</label>
+                  <input class="input" id="i-duedate" type="date" />
+                  <span class="hint">Kosong = tanggal jatuh tempo penghuni.</span>
+                </div>
+              </div>
+              <p class="form-error" id="form-error" role="alert"></p>
+              <div class="row">
+                <button class="btn btn-primary" id="save-btn" type="submit">Buat tagihan</button>
+                <button class="btn" id="reset-btn" type="button">Batal</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Daftar tagihan</h2>
+              <div class="row">
+                <select class="select" id="f-status" style="max-width: 190px">
+                  <option value="">Semua status</option>
+                  <option value="belum_bayar">Belum bayar</option>
+                  <option value="menunggu_konfirmasi">Menunggu konfirmasi</option>
+                  <option value="lunas">Lunas</option>
+                  <option value="terlambat">Terlambat</option>
+                </select>
+                <select class="select" id="f-month" style="max-width: 150px"></select>
+                <input class="input" id="f-year" type="number" min="2024" max="2100" style="max-width: 110px" />
+              </div>
+            </div>
+            <div id="invoices-list" aria-live="polite"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/assets/js/pages/invoices.js"></script>
+  </body>
+</html>

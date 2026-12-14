@@ -15,6 +15,7 @@ const router = Router();
 
 // Publik (dibatasi percobaannya)
 router.post("/register", authLimiter, controller.register);
+router.post("/register/tenant", authLimiter, controller.registerTenant);
 router.post("/login", authLimiter, controller.login);
 
 // Wajib login

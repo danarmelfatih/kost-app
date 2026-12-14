@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pengaturan — Kost App</title>
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="owner-sidebar"></aside>
+      <div class="backdrop"></div>
+      <div class="main">
+        <header class="topbar">
+          <button class="btn btn-ghost menu-btn" aria-label="Buka menu">☰</button>
+          <h1>Pengaturan</h1>
+        </header>
+
+        <main class="content">
+          <div class="page-head">
+            <div>
+              <h2>Akun &amp; keamanan</h2>
+              <p>Lihat data akun dan perbarui kata sandi Anda.</p>
+            </div>
+          </div>
+
+          <div class="grid cols-2">
+            <section class="card">
+              <div class="card-head"><h2>Informasi akun</h2></div>
+              <dl class="kv" id="account-info">
+                <dt>Nama</dt><dd>—</dd>
+                <dt>Email</dt><dd>—</dd>
+                <dt>Nomor HP</dt><dd>—</dd>
+                <dt>Peran</dt><dd>—</dd>
+              </dl>
+            </section>
+
+            <section class="card">
+              <div class="card-head"><h2>Ubah kata sandi</h2></div>
+              <form id="password-form" novalidate>
+                <div class="field">
+                  <label for="current-password">Kata sandi saat ini</label>
+                  <input class="input" id="current-password" type="password" autocomplete="current-password" required />
+                </div>
+                <div class="field">
+                  <label for="new-password">Kata sandi baru</label>
+                  <input class="input" id="new-password" type="password" autocomplete="new-password" minlength="8" required />
+                  <span class="hint">Minimal 8 karakter.</span>
+                </div>
+                <div class="field">
+                  <label for="confirm-password">Ulangi kata sandi baru</label>
+                  <input class="input" id="confirm-password" type="password" autocomplete="new-password" required />
+                </div>
+                <p class="form-error" id="password-error" role="alert"></p>
+                <button class="btn btn-primary" id="password-btn" type="submit">Simpan kata sandi</button>
+              </form>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/assets/js/pages/settings.js"></script>
+  </body>
+</html>

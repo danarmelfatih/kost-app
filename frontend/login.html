@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Masuk — Kost App</title>
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+  </head>
+  <body>
+    <main class="auth">
+      <section class="auth-card">
+        <a class="brand" href="/index.html">
+          <span class="brand-mark">K</span>
+          <span class="brand-name">Kost App<small>Manajemen kos jadi mudah</small></span>
+        </a>
+
+        <h1 style="margin-bottom: 6px">Masuk</h1>
+        <p class="muted small" style="margin-bottom: 20px">
+          Gunakan email dan kata sandi akun Anda.
+        </p>
+
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="email">Email</label>
+            <input
+              class="input"
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="username"
+              placeholder="nama@email.com"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="password">Kata sandi</label>
+            <input
+              class="input"
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              required
+            />
+          </div>
+          <p class="form-error" id="login-error" role="alert"></p>
+          <button class="btn btn-primary btn-block" id="login-submit" type="submit">
+            Masuk
+          </button>
+        </form>
+
+        <p class="muted small" style="margin-top: 16px; text-align: center">
+          Belum punya akun? <a href="/register.html">Daftar sebagai penghuni</a>
+        </p>
+      </section>
+    </main>
+
+    <script type="module" src="/assets/js/auth.js"></script>
+  </body>
+</html>

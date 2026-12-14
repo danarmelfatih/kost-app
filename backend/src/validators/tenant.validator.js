@@ -15,12 +15,12 @@ const dateString = z.iso.date("Tanggal harus berformat YYYY-MM-DD");
 // Email dirapikan (trim + huruf kecil) lalu dicek formatnya
 const email = z.string().trim().toLowerCase().pipe(z.email("Format email tidak valid"));
 
-// Nomor HP opsional, contoh: 08123456789 atau +628123456789
+// Nomor HP, contoh: 08123456789 atau +628123456789.
+// String kosong diizinkan agar pemilik bisa menghapus nomor HP saat mengubah data.
 const phone = z
   .string()
   .trim()
-  .regex(/^\+?[0-9]{8,15}$/, "Nomor HP tidak valid")
-  .optional();
+  .refine((v) => v === "" || /^\+?[0-9]{8,15}$/.test(v), "Nomor HP tidak valid");
 
 // Tanggal jatuh tempo tiap bulan: 1-28 agar valid di semua bulan (termasuk Februari)
 const dueDay = z.coerce
@@ -33,7 +33,7 @@ const dueDay = z.coerce
 export const createTenantSchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter").max(100),
   email,
-  phone,
+  phone: phone.optional(),
   // Password awal yang ditentukan pemilik (maks 72 karena batas bcrypt)
   password: z.string().min(8, "Password minimal 8 karakter").max(72),
   roomId: z.coerce.number({ error: "roomId harus berupa angka" }).int().positive(),
@@ -41,11 +41,20 @@ export const createTenantSchema = z.object({
   dueDay: dueDay.optional(), // kosong -> pakai tanggal masuk (maks 28)
 });
 
+// Body POST /api/tenants/place — menempatkan akun tenant yang sudah daftar mandiri.
+// Tidak perlu password: akun sudah ada dan kata sandinya tetap milik penghuni.
+export const placeTenantSchema = z.object({
+  userId: z.coerce.number({ error: "userId harus berupa angka" }).int().positive(),
+  roomId: z.coerce.number({ error: "roomId harus berupa angka" }).int().positive(),
+  checkInDate: dateString,
+  dueDay: dueDay.optional(),
+});
+
 // Body PUT /api/tenants/:id (semua opsional, minimal satu harus ada)
 export const updateTenantSchema = z
   .object({
     name: z.string().trim().min(2, "Nama minimal 2 karakter").max(100),
-    phone: phone.unwrap(), // tanpa .optional() ganda; partial() di bawah yang membuatnya opsional
+    phone, // string kosong = hapus nomor HP
     dueDay,
   })
   .partial()
@@ -56,7 +65,8 @@ export const checkoutSchema = z.object({
   checkOutDate: dateString.optional(),
 });
 
-// Query string GET /api/tenants?status=aktif
+// Query string GET /api/tenants?status=aktif&q=budi
 export const listQuerySchema = z.object({
   status: z.enum(["aktif", "keluar"]).optional(),
+  q: z.string().trim().max(100).optional(),
 });

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Riwayat — Kost App</title>
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="app-sidebar"></aside>
+      <div class="backdrop"></div>
+      <div class="main">
+        <header class="topbar">
+          <button class="btn btn-ghost menu-btn" aria-label="Buka menu">☰</button>
+          <h1>Riwayat</h1>
+        </header>
+
+        <main class="content">
+          <div class="page-head">
+            <div>
+              <h2>Riwayat pembayaran</h2>
+              <p>Semua pembayaran yang pernah Anda kirim.</p>
+            </div>
+            <button class="btn" id="refresh-btn" type="button">Muat ulang</button>
+          </div>
+          <div id="history-list" class="stack" aria-live="polite"></div>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/assets/js/pages/tenant-history.js"></script>
+  </body>
+</html>

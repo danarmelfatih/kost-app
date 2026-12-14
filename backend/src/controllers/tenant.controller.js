@@ -12,6 +12,7 @@ import * as tenantService from "../services/tenant.service.js";
 import { idParamSchema } from "../validators/room.validator.js"; // aturan :id sama persis, dipakai ulang
 import {
   createTenantSchema,
+  placeTenantSchema,
   updateTenantSchema,
   checkoutSchema,
   listQuerySchema,
@@ -22,6 +23,24 @@ export const list = async (req, res) => {
   const filters = listQuerySchema.parse(req.query);
   const data = await tenantService.listTenants(req.user.id, filters);
   res.json({ success: true, data });
+};
+
+// GET /api/tenants/unassigned — penghuni daftar mandiri yang belum punya kamar
+export const unassigned = async (req, res) => {
+  const { q } = listQuerySchema.parse(req.query);
+  const data = await tenantService.listUnassignedTenants(req.user.id, { q });
+  res.json({ success: true, data });
+};
+
+// POST /api/tenants/place — tempatkan akun tenant yang sudah ada ke kamar
+export const place = async (req, res) => {
+  const input = placeTenantSchema.parse(req.body ?? {});
+  const data = await tenantService.placeExistingTenant(req.user.id, input);
+  res.status(201).json({
+    success: true,
+    message: "Penghuni ditempatkan ke kamar",
+    data,
+  });
 };
 
 // GET /api/tenants/:id
@@ -51,5 +70,9 @@ export const checkout = async (req, res) => {
   const { id } = idParamSchema.parse(req.params);
   const input = checkoutSchema.parse(req.body ?? {});
   const data = await tenantService.checkoutTenant(req.user.id, id, input);
-  res.json({ success: true, message: "Penghuni berhasil dicatat keluar", data });
+  const message =
+    data.unpaidCount > 0
+      ? `Penghuni keluar. Peringatan: masih ada ${data.unpaidCount} tagihan belum lunas`
+      : "Penghuni berhasil dicatat keluar";
+  res.json({ success: true, message, data });
 };

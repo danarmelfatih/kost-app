@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Penghuni — Kost App</title>
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="owner-sidebar"></aside>
+      <div class="backdrop"></div>
+      <div class="main">
+        <header class="topbar">
+          <button class="btn btn-ghost menu-btn" aria-label="Buka menu">☰</button>
+          <h1>Penghuni</h1>
+        </header>
+
+        <main class="content">
+          <div class="page-head">
+            <div>
+              <h2>Daftar penghuni</h2>
+              <p>Daftarkan penghuni baru, ubah data, atau catat kepindahan.</p>
+            </div>
+            <button class="btn btn-primary" id="add-btn" type="button">+ Tambah penghuni</button>
+          </div>
+
+          <section class="card hidden" id="form-card" style="margin-bottom: 16px">
+            <div class="card-head">
+              <h2 id="form-title">Tambah penghuni</h2>
+              <button class="btn btn-ghost btn-sm" id="cancel-btn" type="button">Tutup</button>
+            </div>
+            <form id="tenant-form" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="t-name">Nama lengkap</label>
+                  <input class="input" id="t-name" required maxlength="100" placeholder="Nama penghuni" />
+                </div>
+                <div class="field">
+                  <label for="t-phone">Nomor HP</label>
+                  <input class="input" id="t-phone" inputmode="tel" placeholder="08123456789" />
+                </div>
+                <div class="field create-only">
+                  <label for="t-email">Email (untuk login penghuni)</label>
+                  <input class="input" id="t-email" type="email" placeholder="penghuni@email.com" />
+                </div>
+                <div class="field create-only">
+                  <label for="t-password">Kata sandi awal</label>
+                  <input class="input" id="t-password" type="password" minlength="8" placeholder="Minimal 8 karakter" />
+                </div>
+                <div class="field create-only">
+                  <label for="t-room">Kamar</label>
+                  <select class="select" id="t-room"></select>
+                  <span class="hint" id="room-hint"></span>
+                </div>
+                <div class="field create-only">
+                  <label for="t-checkin">Tanggal masuk</label>
+                  <input class="input" id="t-checkin" type="date" />
+                </div>
+                <div class="field">
+                  <label for="t-dueday">Tanggal jatuh tempo (1–28)</label>
+                  <input class="input" id="t-dueday" type="number" min="1" max="28" placeholder="10" />
+                  <span class="hint">Tanggal penagihan tiap bulan.</span>
+                </div>
+              </div>
+              <p class="form-error" id="form-error" role="alert"></p>
+              <div class="row">
+                <button class="btn btn-primary" id="save-btn" type="submit">Simpan</button>
+                <button class="btn" id="reset-btn" type="button">Batal</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card" style="margin-bottom: 16px">
+            <div class="card-head">
+              <h2>Penghuni terdaftar mandiri</h2>
+              <span class="muted small">Menunggu penempatan kamar</span>
+            </div>
+            <div id="unassigned-list" aria-live="polite"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Data penghuni</h2>
+              <select class="select" id="status-filter" style="max-width: 200px">
+                <option value="">Semua status</option>
+                <option value="aktif">Aktif</option>
+                <option value="keluar">Keluar</option>
+              </select>
+            </div>
+            <div id="tenants-list" aria-live="polite"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/assets/js/pages/tenants.js"></script>
+  </body>
+</html>

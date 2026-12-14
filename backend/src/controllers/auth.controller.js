@@ -13,6 +13,7 @@
 import * as authService from "../services/auth.service.js";
 import {
   registerSchema,
+  registerTenantSchema,
   loginSchema,
   changePasswordSchema,
 } from "../validators/auth.validator.js";
@@ -21,6 +22,13 @@ import {
 export const register = async (req, res) => {
   const input = registerSchema.parse(req.body ?? {}); // ?? {} : Express 5 bisa memberi body undefined
   const data = await authService.registerOwner(input);
+  res.status(201).json({ success: true, message: "Registrasi berhasil", data });
+};
+
+// POST /api/auth/register/tenant
+export const registerTenant = async (req, res) => {
+  const input = registerTenantSchema.parse(req.body ?? {});
+  const data = await authService.registerTenant(input);
   res.status(201).json({ success: true, message: "Registrasi berhasil", data });
 };
 

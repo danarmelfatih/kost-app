@@ -1,6 +1,11 @@
 # Environment variables
 .env
 .env.example
+backend/.env
+backend/.env.*
+
+# Override lokal (jangan di-commit)
+docker-compose.override.yml
 
 # Dependencies
 node_modules/
@@ -16,6 +21,13 @@ coverage/
 # Uploaded files
 backend/uploads/*
 !backend/uploads/.gitkeep
+
+# TLS certificates (JANGAN commit private key)
+nginx/certs/*
+!nginx/certs/.gitkeep
+
+# Backup database
+backups/
 
 # Operating system
 .DS_Store

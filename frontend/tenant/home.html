@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Beranda — Kost App</title>
+    <link rel="stylesheet" href="/assets/css/base.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/components.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="app-sidebar"></aside>
+      <div class="backdrop"></div>
+      <div class="main">
+        <header class="topbar">
+          <button class="btn btn-ghost menu-btn" aria-label="Buka menu">☰</button>
+          <h1>Beranda</h1>
+        </header>
+
+        <main class="content">
+          <div class="page-head">
+            <div>
+              <h2>Tagihan saya</h2>
+              <p>Lihat tagihan aktif dan unggah bukti pembayaran.</p>
+            </div>
+            <button class="btn" id="refresh-btn" type="button">Muat ulang</button>
+          </div>
+
+          <div class="grid cols-2" style="margin-bottom: 16px">
+            <div class="stat danger">
+              <div class="label">Total belum dibayar</div>
+              <div class="value" id="outstanding">—</div>
+              <div class="sub" id="outstanding-sub">termasuk menunggu konfirmasi</div>
+            </div>
+            <div class="stat accent">
+              <div class="label">Tagihan aktif</div>
+              <div class="value" id="active-count">—</div>
+              <div class="sub">perlu diselesaikan</div>
+            </div>
+          </div>
+
+          <div id="invoice-list" class="stack" aria-live="polite"></div>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/assets/js/pages/tenant-home.js"></script>
+  </body>
+</html>

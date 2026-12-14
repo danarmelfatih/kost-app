@@ -16,7 +16,9 @@ const router = Router();
 router.use(authenticate, requireRole("owner"));
 
 router.get("/", controller.list);
+router.get("/unassigned", controller.unassigned); // harus sebelum /:id
 router.post("/", controller.create);
+router.post("/place", controller.place); // harus sebelum /:id/checkout
 router.get("/:id", controller.detail);
 router.put("/:id", controller.update);
 router.post("/:id/checkout", controller.checkout);

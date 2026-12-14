@@ -28,17 +28,23 @@ const FIELD_TO_COLUMN = {
 };
 
 // ---------- LIST ----------
-export const listRooms = async (ownerId, { status }) => {
+export const listRooms = async (ownerId, { status, q }) => {
   const propertyId = await getOwnerPropertyId(ownerId);
 
   const params = [propertyId];
-  let sql = `SELECT ${COLUMNS} FROM rooms WHERE property_id = $1`;
+  const conditions = ["property_id = $1"];
   if (status) {
     params.push(status);
-    sql += ` AND status = $2`;
+    conditions.push(`status = $${params.length}`);
   }
+  if (q) {
+    params.push(`%${q}%`);
+    conditions.push(`(room_number ILIKE $${params.length} OR room_type ILIKE $${params.length})`);
+  }
+
   // Urut agar "2" tampil sebelum "10" (panjang teks dulu, baru abjad)
-  sql += " ORDER BY length(room_number), room_number";
+  const sql = `SELECT ${COLUMNS} FROM rooms WHERE ${conditions.join(" AND ")}
+               ORDER BY length(room_number), room_number`;
 
   const { rows } = await query(sql, params);
   return rows.map(format);

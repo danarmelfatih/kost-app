@@ -14,7 +14,10 @@ const roomFields = {
   roomNumber: z.string().trim().min(1, "Nomor kamar wajib diisi").max(20),
   roomType: z.string().trim().max(50).optional(),
   // coerce: angka yang dikirim sebagai teks ("500000") tetap diterima
-  price: z.coerce.number().min(0, "Harga tidak boleh negatif").max(100_000_000),
+  price: z.coerce
+    .number()
+    .positive("Harga sewa harus lebih dari 0")
+    .max(100_000_000),
   facilities: z.string().trim().max(500).optional(),
 };
 
@@ -35,7 +38,8 @@ export const idParamSchema = z.object({
   .positive("ID tidak valid"),
 });
 
-// Query string GET /api/rooms?status=kosong
+// Query string GET /api/rooms?status=kosong&q=A1
 export const listQuerySchema = z.object({
   status: z.enum(["kosong", "terisi"]).optional(),
+  q: z.string().trim().max(100).optional(),
 });
