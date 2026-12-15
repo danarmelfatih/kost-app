@@ -51,14 +51,14 @@ function render(d) {
 function renderDelinquents(list) {
   const el = qs("#delinquents");
   if (!list.length) {
-    el.innerHTML = emptyState("Tidak ada penunggak aktif", "Semua tagihan terlambat sudah tertangani.");
+    el.innerHTML = emptyState("Tidak ada tagihan belum lunas", "Semua tagihan aktif sudah lunas.");
     return;
   }
   el.innerHTML = `
     <div class="table-wrap">
       <table class="tbl">
         <thead>
-          <tr><th>Penghuni</th><th>Kamar</th><th>Terlambat</th><th class="text-right">Nominal</th><th class="text-right">Ingatkan</th></tr>
+          <tr><th>Penghuni</th><th>Kamar</th><th>Tagihan</th><th class="text-right">Nominal</th><th class="text-right">Ingatkan</th></tr>
         </thead>
         <tbody>
           ${list
@@ -71,12 +71,12 @@ function renderDelinquents(list) {
               <td>${escapeHtml(x.room_number)}</td>
               <td>
                 <div>${x.overdue_count} tagihan</div>
-                <div class="muted small">${x.oldest_days} hari (sejak ${formatDate(x.oldest_due)})</div>
+                <div class="muted small">${dueLabel(x)}</div>
               </td>
               <td class="text-right amount">${formatRupiah(x.overdue_amount)}</td>
               <td class="text-right">${waButton(
                 x.phone,
-                `Halo ${x.tenant_name}, kami ingin mengingatkan tagihan kos kamar ${x.room_number} sebesar ${formatRupiah(x.overdue_amount)} (${x.overdue_count} tagihan) sudah lewat jatuh tempo sejak ${formatDate(x.oldest_due)}. Mohon segera membayar dan mengunggah bukti melalui portal penghuni. Terima kasih.`
+                buildReminderMessage(x.tenant_name, x.room_number, x.overdue_amount, x.overdue_count, x.oldest_due, false, x.has_overdue)
               )}</td>
             </tr>`
             )
@@ -140,7 +140,7 @@ function renderExited(list) {
           <div class="amount small" style="color:var(--danger)">${formatRupiah(x.unpaid_amount)}</div>
           ${waButton(
             x.phone,
-            `Halo ${x.tenant_name}, Anda masih memiliki tunggakan kos kamar ${x.room_number} sebesar ${formatRupiah(x.unpaid_amount)}. Mohon segera menyelesaikan pembayaran. Terima kasih.`
+            buildReminderMessage(x.tenant_name, x.room_number, x.unpaid_amount, 1, null, true)
           )}
         </div>
       </div>`
@@ -148,11 +148,36 @@ function renderExited(list) {
     .join("");
 }
 
-// Tautan WhatsApp manual (wa.me). Nomor 08xx diubah menjadi 628xx.
+function dueLabel(x) {
+  const days = Number(x.oldest_days);
+  if (x.has_overdue && days > 0) return `Terlambat ${days} hari (sejak ${formatDate(x.oldest_due)})`;
+  if (days === 0) return `Jatuh tempo hari ini (${formatDate(x.oldest_due)})`;
+  if (days < 0) return `Jatuh tempo ${formatDate(x.oldest_due)}`;
+  return `Jatuh tempo ${formatDate(x.oldest_due)}`;
+}
+
+function buildReminderMessage(name, room, amount, count, oldestDue, exited = false, overdue = false) {
+  const lines = [
+    `Halo ${name},`,
+    "",
+    exited
+      ? `Kami ingin mengingatkan masih ada tunggakan kos kamar ${room} sebesar ${formatRupiah(amount)}.`
+      : overdue
+        ? `Kami ingin mengingatkan tagihan kos kamar ${room} sebesar ${formatRupiah(amount)}${count > 1 ? ` (${count} tagihan)` : ""} sudah lewat jatuh tempo${oldestDue ? ` (sejak ${formatDate(oldestDue)})` : ""}.`
+        : `Kami ingin mengingatkan tagihan kos kamar ${room} sebesar ${formatRupiah(amount)}${count > 1 ? ` (${count} tagihan)` : ""} belum dibayar${oldestDue ? `, jatuh tempo ${formatDate(oldestDue)}` : ""}.`,
+    "Mohon segera melakukan pembayaran dan mengunggah bukti melalui portal penghuni.",
+    "",
+    "Terima kasih.",
+  ];
+  return lines.join("\n");
+}
+
+// Tautan WhatsApp manual (wa.me). Nomor 08xx/+62 dinormalisasi ke format internasional.
 function waButton(phone, message) {
   let digits = String(phone || "").replace(/\D/g, "");
   if (!digits) return `<span class="muted small">—</span>`;
-  if (digits.startsWith("0")) digits = "6287727747526" + digits.slice(1);
+  if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+  if (!digits.startsWith("62")) digits = "62" + digits;
   const href = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
   return `<a class="btn btn-sm" href="${href}" target="_blank" rel="noopener">WA</a>`;
 }

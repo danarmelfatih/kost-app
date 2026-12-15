@@ -124,9 +124,9 @@ Catatan: beberapa fitur dari PRD masih dalam pengembangan atau belum memiliki UI
 
 Fitur berikut masih belum sepenuhnya diimplementasikan (bukan bug, tapi rekurangan/PRD gap):
 - **Registrasi UI pemilik** — hanya tersedia via API (`POST /api/auth/register`). Halaman register khusus pemilik belum dibuat di frontend (halaman `/register.html` saat ini untuk **penghuni**).
-- **Informasi rekening tujuan transfer di UI** — backend sudah ada (`GET /api/properties/mine` untuk penghuni, `PUT /api/properties` untuk pemilik), namun tampilan di halaman owner/settings dan tenant-home belum sepenuhnya diintegrasikan.
+- **Informasi rekening tujuan transfer di UI** — sudah terintegrasi: pemilik mengisi di halaman Pengaturan, penghuni melihat di Beranda.
 - **Pencarian nama** pada kamar & penghuni — sudah ditambahkan filter `?q=` di backend (`/api/rooms?q=...` dan `/api/tenants?q=...`), namun UI input pencarian belum sepenuhnya dihubungkan di semua halaman.
-- **Reminder berkelanjutan** — implementasi awal H-3, hari-H, H+1 saja (sesuai tes). Perluas ke "selama menunggak" (tiap hari keterlambatan) bisa ditambahkan kemudian.
+- **Reminder berkelanjutan** — sudah diperluas: H-3, hari-H, dan setiap hari selama menunggak (H+1 dan seterusnya), dengan anti-duplikat 1x per tagihan per hari.
 - **Registrasi mandiri penghuni** — sudah tersedia: halaman `/register.html` (tautan "Daftar sebagai penghuni" di halaman login) membuat akun `tenant` tanpa kamar. Akun baru muncul di menu Penghuni pada kartu **Penghuni terdaftar mandiri**; pemilik klik **Tempatkan** untuk memberi kamar. Akun yang sudah terdaftar otomatis dipakai ulang (tidak membuat akun ganda).
 - **Backup & restore harian** — skrip sudah dibuat (`scripts/backup.sh`, `scripts/restore.sh`) namun belum dijadwalkan (cron) di production.
 

@@ -11,6 +11,7 @@ import {
 const user = guard("owner");
 let rooms = [];
 let editingId = null;
+let searchTimer = null;
 
 if (user) {
   mountOwnerShell();
@@ -22,13 +23,18 @@ function init() {
   qs("#cancel-btn").addEventListener("click", closeForm);
   qs("#reset-btn").addEventListener("click", closeForm);
   qs("#room-form").addEventListener("submit", onSubmit);
+  qs("#room-search").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(load, 300);
+  });
   load();
 }
 
 async function load() {
   setLoading(qs("#rooms-list"));
+  const q = qs("#room-search").value.trim();
   try {
-    const { data } = await api.get("/rooms");
+    const { data } = await api.get(`/rooms${q ? `?q=${encodeURIComponent(q)}` : ""}`);
     rooms = data;
     render();
   } catch (err) {
@@ -40,7 +46,10 @@ async function load() {
 function render() {
   const el = qs("#rooms-list");
   if (!rooms.length) {
-    el.innerHTML = emptyState("Belum ada kamar", "Tambahkan kamar pertama untuk mulai.");
+    const q = qs("#room-search").value.trim();
+    el.innerHTML = q
+      ? emptyState("Kamar tidak ditemukan", `Tidak ada kamar untuk pencarian "${q}".`)
+      : emptyState("Belum ada kamar", "Tambahkan kamar pertama untuk mulai.");
     return;
   }
   el.innerHTML = `

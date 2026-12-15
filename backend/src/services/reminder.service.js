@@ -25,7 +25,7 @@ const MONTHS = [
 const monthName = (m) => MONTHS[Number(m) - 1] || "-";
 
 // Selisih hari (due_date - hari ini WIB) yang memicu pengingat.
-// 3 = H-3, 0 = hari-H, -1 = H+1 (sudah lewat sehari).
+// 3 = H-3, 0 = hari-H, <= -1 = H+1 dan seterusnya selama menunggak.
 const SELECT_DUE = `
   SELECT i.id, i.period_month, i.period_year, i.amount::float8 AS amount,
          to_char(i.due_date, 'YYYY-MM-DD') AS due_date,
@@ -36,7 +36,10 @@ const SELECT_DUE = `
   JOIN users   u ON u.id = t.user_id
   JOIN rooms   r ON r.id = i.room_id
   WHERE i.status IN ('belum_bayar', 'terlambat')
-    AND (i.due_date - (${NOW})::date) IN (3, 0, -1)
+    AND (
+      (i.due_date - (${NOW})::date) = 3
+      OR (i.due_date - (${NOW})::date) <= 0
+    )
     AND NOT EXISTS (
       SELECT 1 FROM reminder_logs rl
       WHERE rl.invoice_id = i.id
@@ -66,8 +69,9 @@ const compose = (inv) => {
     subject = `Tagihan ${period} jatuh tempo hari ini`;
     intro = `Tagihan ${period} sebesar ${amount} jatuh tempo hari ini (${formatDate(inv.due_date)}).`;
   } else {
+    const overdueDays = Math.abs(days);
     subject = `Tagihan ${period} sudah lewat jatuh tempo`;
-    intro = `Tagihan ${period} sebesar ${amount} telah lewat jatuh tempo pada ${formatDate(inv.due_date)}.`;
+    intro = `Tagihan ${period} sebesar ${amount} telah lewat jatuh tempo ${overdueDays} hari (sejak ${formatDate(inv.due_date)}).`;
   }
 
   const text = [

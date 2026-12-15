@@ -18,7 +18,28 @@ const user = guard("tenant");
 if (user) {
   mountTenantShell();
   qs("#refresh-btn").addEventListener("click", load);
+  loadProperty();
   load();
+}
+
+async function loadProperty() {
+  try {
+    const { data } = await api.get("/properties/mine");
+    qs("#property-name").textContent = data.property_name || "—";
+    const bank = data.bank_name || "-";
+    const account = data.bank_account || "-";
+    const holder = data.account_holder || "-";
+    qs("#bank-info").innerHTML = `
+      <dt>Bank / e-wallet</dt><dd>${escapeHtml(bank)}</dd>
+      <dt>Nomor rekening</dt><dd>${escapeHtml(account)}</dd>
+      <dt>Atas nama</dt><dd>${escapeHtml(holder)}</dd>`;
+    qs("#bank-note").textContent = data.bank_account
+      ? "Transfer sesuai nominal tagihan lalu unggah bukti pembayaran."
+      : "Rekening belum diatur pemilik. Hubungi pemilik untuk info pembayaran.";
+  } catch (err) {
+    qs("#property-name").textContent = "—";
+    qs("#bank-note").textContent = "Informasi rekening belum tersedia.";
+  }
 }
 
 async function load() {

@@ -58,6 +58,43 @@
               </form>
             </section>
           </div>
+
+          <section class="card" style="margin-top: 16px">
+            <div class="card-head">
+              <div>
+                <h2>Informasi kos &amp; rekening transfer</h2>
+                <p class="muted small">Ditampilkan ke penghuni sebagai tujuan pembayaran.</p>
+              </div>
+            </div>
+            <form id="property-form" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="p-name">Nama kos</label>
+                  <input class="input" id="p-name" maxlength="120" placeholder="Contoh: Kos Melati" />
+                </div>
+                <div class="field">
+                  <label for="p-address">Alamat</label>
+                  <input class="input" id="p-address" maxlength="300" placeholder="Alamat kos" />
+                </div>
+                <div class="field">
+                  <label for="p-bank-name">Nama bank / e-wallet</label>
+                  <input class="input" id="p-bank-name" maxlength="100" placeholder="Contoh: BCA" />
+                </div>
+                <div class="field">
+                  <label for="p-bank-account">Nomor rekening</label>
+                  <input class="input" id="p-bank-account" maxlength="50" placeholder="Contoh: 1234567890" />
+                </div>
+                <div class="field">
+                  <label for="p-account-holder">Atas nama</label>
+                  <input class="input" id="p-account-holder" maxlength="100" placeholder="Nama pemilik rekening" />
+                </div>
+              </div>
+              <p class="form-error" id="property-error" role="alert"></p>
+              <div class="row">
+                <button class="btn btn-primary" id="property-btn" type="submit">Simpan informasi kos</button>
+              </div>
+            </form>
+          </section>
         </main>
       </div>
     </div>

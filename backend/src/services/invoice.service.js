@@ -22,10 +22,10 @@ const TODAY = "(now() AT TIME ZONE 'Asia/Jakarta')::date";
 // Tagihan dibuat paling cepat sekian hari sebelum jatuh tempo
 const LEAD_DAYS = 7;
 
-// Query dasar: tagihan + nama penghuni + nomor kamar.
+// Query dasar: tagihan + nama penghuni + nomor kamar + nomor HP penghuni.
 // to_char membuat kolom DATE keluar sebagai teks "2026-12-09" (aman dari pergeseran zona waktu).
 const SELECT_INVOICE = `
-  SELECT i.id, i.tenant_id, u.name AS tenant_name, r.room_number,
+  SELECT i.id, i.tenant_id, u.name AS tenant_name, u.phone AS tenant_phone, r.room_number,
          i.period_month, i.period_year, i.amount,
          to_char(i.due_date, 'YYYY-MM-DD') AS due_date,
          i.status, i.created_at

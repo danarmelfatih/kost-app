@@ -14,6 +14,7 @@ let rooms = [];
 let unassigned = [];
 let editingId = null;
 let placingUserId = null;
+let searchTimer = null;
 
 if (user) {
   mountOwnerShell();
@@ -26,6 +27,13 @@ function init() {
   qs("#reset-btn").addEventListener("click", closeForm);
   qs("#tenant-form").addEventListener("submit", onSubmit);
   qs("#status-filter").addEventListener("change", loadTenants);
+  qs("#tenant-search").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      loadTenants();
+      loadUnassigned();
+    }, 300);
+  });
   loadRooms();
   loadTenants();
   loadUnassigned();
@@ -52,8 +60,12 @@ async function loadRooms() {
 async function loadTenants() {
   setLoading(qs("#tenants-list"));
   const status = qs("#status-filter").value;
+  const q = qs("#tenant-search").value.trim();
+  const params = new URLSearchParams();
+  if (status) params.set("status", status);
+  if (q) params.set("q", q);
   try {
-    const { data } = await api.get(`/tenants${status ? `?status=${status}` : ""}`);
+    const { data } = await api.get(`/tenants${params.toString() ? `?${params}` : ""}`);
     tenants = data;
     render();
   } catch (err) {
@@ -64,8 +76,9 @@ async function loadTenants() {
 
 async function loadUnassigned() {
   setLoading(qs("#unassigned-list"));
+  const q = qs("#tenant-search").value.trim();
   try {
-    const { data } = await api.get("/tenants/unassigned");
+    const { data } = await api.get(`/tenants/unassigned${q ? `?q=${encodeURIComponent(q)}` : ""}`);
     unassigned = data;
     renderUnassigned();
   } catch (err) {
@@ -77,10 +90,13 @@ async function loadUnassigned() {
 function renderUnassigned() {
   const el = qs("#unassigned-list");
   if (!unassigned.length) {
-    el.innerHTML = emptyState(
-      "Belum ada pendaftar baru",
-      "Penghuni yang mendaftar sendiri akan muncul di sini untuk ditempatkan ke kamar."
-    );
+    const q = qs("#tenant-search").value.trim();
+    el.innerHTML = q
+      ? emptyState("Pendaftar tidak ditemukan", `Tidak ada pendaftar untuk pencarian "${q}".`)
+      : emptyState(
+          "Belum ada pendaftar baru",
+          "Penghuni yang mendaftar sendiri akan muncul di sini untuk ditempatkan ke kamar."
+        );
     return;
   }
   el.innerHTML = `
@@ -117,7 +133,11 @@ function unassignedRowHtml(u) {
 function render() {
   const el = qs("#tenants-list");
   if (!tenants.length) {
-    el.innerHTML = emptyState("Belum ada penghuni", "Tambahkan penghuni untuk mulai menagih.");
+    const q = qs("#tenant-search").value.trim();
+    const status = qs("#status-filter").value;
+    el.innerHTML = q || status
+      ? emptyState("Penghuni tidak ditemukan", "Coba ubah kata kunci atau filter status.")
+      : emptyState("Belum ada penghuni", "Tambahkan penghuni untuk mulai menagih.");
     return;
   }
   el.innerHTML = `
@@ -150,6 +170,7 @@ function rowHtml(t) {
     <td>${badge(t.status)}</td>
     <td class="text-right">
       <div class="row" style="justify-content:flex-end">
+        ${waButton(t.phone, buildPaymentMessage(t.name, t.room_number))}
         <button class="btn btn-sm" data-edit="${t.id}" type="button">Ubah</button>
         ${t.status === "aktif"
           ? `<button class="btn btn-sm btn-danger" data-checkout="${t.id}" type="button">Keluar</button>`
@@ -275,6 +296,26 @@ async function onSubmit(e) {
     btn.disabled = false;
     btn.textContent = placingUserId ? "Tempatkan di kamar" : "Simpan";
   }
+}
+
+function buildPaymentMessage(name, room) {
+  return [
+    `Halo ${name},`,
+    "",
+    `Ini pengingat pembayaran kos kamar ${room}.`,
+    "Mohon segera melakukan pembayaran dan mengunggah bukti melalui portal penghuni.",
+    "",
+    "Terima kasih.",
+  ].join("\n");
+}
+
+function waButton(phone, message) {
+  let digits = String(phone || "").replace(/\D/g, "");
+  if (!digits) return `<span class="muted small">—</span>`;
+  if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+  if (!digits.startsWith("62")) digits = "62" + digits;
+  const href = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  return `<a class="btn btn-sm" href="${href}" target="_blank" rel="noopener">WA</a>`;
 }
 
 async function onCheckout(id) {

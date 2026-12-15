@@ -84,11 +84,14 @@
           <section class="card">
             <div class="card-head">
               <h2>Data penghuni</h2>
-              <select class="select" id="status-filter" style="max-width: 200px">
-                <option value="">Semua status</option>
-                <option value="aktif">Aktif</option>
-                <option value="keluar">Keluar</option>
-              </select>
+              <div class="row">
+                <input class="input" id="tenant-search" type="search" placeholder="Cari nama/email..." style="max-width: 240px" />
+                <select class="select" id="status-filter" style="max-width: 200px">
+                  <option value="">Semua status</option>
+                  <option value="aktif">Aktif</option>
+                  <option value="keluar">Keluar</option>
+                </select>
+              </div>
             </div>
             <div id="tenants-list" aria-live="polite"></div>
           </section>

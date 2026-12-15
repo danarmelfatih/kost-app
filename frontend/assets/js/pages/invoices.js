@@ -16,13 +16,14 @@ const monthName = (m) => MONTHS[Number(m) - 1] || "-";
 
 const user = guard("owner");
 let tenants = [];
+let property = null;
 
 if (user) {
   mountOwnerShell();
   init();
 }
 
-function init() {
+async function init() {
   fillMonthSelect(qs("#i-month"), { includeEmpty: false, selected: new Date().getMonth() + 1 });
   fillMonthSelect(qs("#f-month"), { includeEmpty: true, emptyLabel: "Semua bulan", selected: "" });
   qs("#i-year").value = new Date().getFullYear();
@@ -41,8 +42,18 @@ function init() {
   const status = new URLSearchParams(location.search).get("status");
   if (status) qs("#f-status").value = status;
 
+  await loadProperty();
   loadTenants();
   loadInvoices();
+}
+
+async function loadProperty() {
+  try {
+    const { data } = await api.get("/properties");
+    property = data;
+  } catch {
+    property = null;
+  }
 }
 
 function fillMonthSelect(sel, { includeEmpty, emptyLabel = "", selected }) {
@@ -101,6 +112,7 @@ function render(list) {
           ${list
             .map((i) => {
               const canCash = i.status === "belum_bayar" || i.status === "terlambat";
+              const unpaid = i.status !== "lunas";
               return `<tr>
                 <td style="font-weight:600">${escapeHtml(i.tenant_name)}</td>
                 <td>${escapeHtml(i.room_number)}</td>
@@ -109,7 +121,10 @@ function render(list) {
                 <td class="text-right amount">${formatRupiah(i.amount)}</td>
                 <td>${badge(i.status)}</td>
                 <td class="text-right">
-                  ${canCash ? `<button class="btn btn-sm btn-success" data-cash="${i.id}" type="button">Catat tunai</button>` : `<span class="muted small">—</span>`}
+                  <div class="row" style="justify-content:flex-end">
+                    ${unpaid ? waButton(i.tenant_phone, buildPaymentMessage(i)) : `<span class="muted small">Lunas</span>`}
+                    ${canCash ? `<button class="btn btn-sm btn-success" data-cash="${i.id}" type="button">Catat tunai</button>` : ""}
+                  </div>
                 </td>
               </tr>`;
             })
@@ -121,6 +136,34 @@ function render(list) {
   el.querySelectorAll("[data-cash]").forEach((b) =>
     b.addEventListener("click", () => onCash(b.dataset.cash))
   );
+}
+
+function buildPaymentMessage(i) {
+  const statusNote = {
+    belum_bayar: "belum dibayar",
+    terlambat: "sudah terlambat",
+    menunggu_konfirmasi: "sedang menunggu konfirmasi",
+  }[i.status] || "belum lunas";
+  const lines = [
+    `Halo ${i.tenant_name},`,
+    "",
+    `Tagihan kos kamar ${i.room_number} periode ${monthName(i.period_month)} ${i.period_year} sebesar ${formatRupiah(i.amount)} ${statusNote}, jatuh tempo ${formatDate(i.due_date)}.`,
+    property?.bank_account
+      ? `Silakan transfer ke ${property.bank_name || "rekening kos"} ${property.bank_account} a.n. ${property.account_holder || "-"}, lalu unggah bukti melalui portal penghuni.`
+      : "Silakan lakukan pembayaran dan unggah bukti melalui portal penghuni.",
+    "",
+    "Terima kasih.",
+  ];
+  return lines.join("\n");
+}
+
+function waButton(phone, message) {
+  let digits = String(phone || "").replace(/\D/g, "");
+  if (!digits) return `<span class="muted small">No. HP belum ada</span>`;
+  if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+  if (!digits.startsWith("62")) digits = "62" + digits;
+  const href = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  return `<a class="btn btn-sm" href="${href}" target="_blank" rel="noopener">WA</a>`;
 }
 
 function openForm() {

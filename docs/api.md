@@ -206,7 +206,7 @@ Respons menyertakan peringatan tunggakan:
 ## Tagihan
 
 ### `GET /invoices?status=&month=&year=&tenantId=` — `owner`
-Filter opsional: status tagihan, bulan (1–12), tahun, penghuni.
+Filter opsional: status tagihan, bulan (1–12), tahun, penghuni. Respons menyertakan `tenant_phone` untuk aksi tagih via WhatsApp.
 
 ### `POST /invoices` — `owner`
 Membuat tagihan manual.

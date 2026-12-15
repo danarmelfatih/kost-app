@@ -13,7 +13,9 @@ if (user) {
 
 function init() {
   loadAccount();
+  loadProperty();
   qs("#password-form").addEventListener("submit", onChangePassword);
+  qs("#property-form").addEventListener("submit", onSaveProperty);
 }
 
 async function loadAccount() {
@@ -30,6 +32,46 @@ async function loadAccount() {
     if (s) setSession({ ...s, user: { ...s.user, ...u } });
   } catch (err) {
     toast(err.message, "error");
+  }
+}
+
+async function loadProperty() {
+  try {
+    const { data } = await api.get("/properties");
+    qs("#p-name").value = data.name || "";
+    qs("#p-address").value = data.address || "";
+    qs("#p-bank-name").value = data.bank_name || "";
+    qs("#p-bank-account").value = data.bank_account || "";
+    qs("#p-account-holder").value = data.account_holder || "";
+  } catch (err) {
+    toast(err.message, "error");
+  }
+}
+
+async function onSaveProperty(e) {
+  e.preventDefault();
+  const errorEl = qs("#property-error");
+  errorEl.textContent = "";
+
+  const name = qs("#p-name").value.trim();
+  const address = qs("#p-address").value.trim();
+  const bankName = qs("#p-bank-name").value.trim();
+  const bankAccount = qs("#p-bank-account").value.trim();
+  const accountHolder = qs("#p-account-holder").value.trim();
+
+  if (!name) return showError(errorEl, { message: "Nama kos wajib diisi." });
+
+  const btn = qs("#property-btn");
+  btn.disabled = true;
+  btn.textContent = "Menyimpan…";
+  try {
+    await api.put("/properties", { name, address, bankName, bankAccount, accountHolder });
+    toast("Informasi kos berhasil disimpan.", "success");
+  } catch (err) {
+    showError(errorEl, err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Simpan informasi kos";
   }
 }
 

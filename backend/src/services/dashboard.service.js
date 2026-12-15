@@ -69,20 +69,21 @@ export const getSummary = async (ownerId) => {
        ORDER BY p.created_at`,
       [propertyId]
     ),
-    // Penunggak AKTIF: penghuni aktif yang punya tagihan terlambat
+    // Tagihan belum lunas penghuni AKTIF (belum_bayar + terlambat)
     query(
       `SELECT t.id AS tenant_id, u.name AS tenant_name, u.phone, r.room_number,
               COUNT(i.id)::int AS overdue_count,
               COALESCE(SUM(i.amount), 0)::float8 AS overdue_amount,
               MIN(i.due_date)::text AS oldest_due,
-              ((${NOW})::date - MIN(i.due_date))::int AS oldest_days
+              ((${NOW})::date - MIN(i.due_date))::int AS oldest_days,
+              BOOL_OR(i.status = 'terlambat') AS has_overdue
        FROM tenants t
        JOIN users    u ON u.id = t.user_id
        JOIN rooms    r ON r.id = t.room_id
-       JOIN invoices i ON i.tenant_id = t.id AND i.status = 'terlambat'
+       JOIN invoices i ON i.tenant_id = t.id AND i.status IN ('belum_bayar', 'terlambat')
        WHERE r.property_id = $1 AND t.status = 'aktif'
        GROUP BY t.id, u.name, u.phone, r.room_number
-       ORDER BY MIN(i.due_date)`,
+       ORDER BY BOOL_OR(i.status = 'terlambat') DESC, MIN(i.due_date)`,
       [propertyId]
     ),
     // Penghuni KELUAR yang masih punya tunggakan (historis, tidak dihitung sbg penunggak aktif)

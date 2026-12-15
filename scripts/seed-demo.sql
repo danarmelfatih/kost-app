@@ -17,9 +17,9 @@ TRUNCATE payments, reminder_logs, invoices, tenants, rooms, properties, users
 INSERT INTO users (name, email, phone, password_hash, role) VALUES
   ('Demo Owner', 'demo@kost.test', '081200000001',
    '$2b$10$hN1LjEZtb1YDVVhJGmhOW.3Zms6JKlEV/3KlOD4y6L133NzaZfYB2', 'owner'),
-  ('Budi', 'budi@kost.test', '081200000002',
+  ('Budi', 'budi@kost.test', '087727747526',
    '$2b$10$hN1LjEZtb1YDVVhJGmhOW.3Zms6JKlEV/3KlOD4y6L133NzaZfYB2', 'tenant'),
-  ('Siti', 'siti@kost.test', '081200000003',
+  ('Siti', 'siti@kost.test', '087727747526',
    '$2b$10$hN1LjEZtb1YDVVhJGmhOW.3Zms6JKlEV/3KlOD4y6L133NzaZfYB2', 'tenant');
 
 -- 3) Properti milik owner
