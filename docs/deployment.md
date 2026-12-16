@@ -131,11 +131,20 @@ Backup manual (dibuat di `backups/`, retensi 14 hari):
 ./scripts/backup.sh
 ```
 
-Jadwalkan harian pukul 02:00:
+Jadwalkan harian pukul 02:00 (idempoten; aman dijalankan ulang):
 
 ```bash
-crontab -e
-0 2 * * * cd /opt/kost-app && ./scripts/backup.sh >> backups/backup.log 2>&1
+./scripts/install-backup-cron.sh
+```
+
+Skrip di atas memasang satu entri cron untuk `scripts/backup.sh` dan menghapus
+entri lama yang sama, sehingga tidak menumpuk. Jadwal lain bisa diubah lewat
+`BACKUP_CRON="30 1 * * *" ./scripts/install-backup-cron.sh`.
+
+Cek hasil:
+
+```bash
+crontab -l
 ```
 
 Restore (menimpa data saat ini):

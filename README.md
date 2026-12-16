@@ -123,12 +123,12 @@ Catatan: beberapa fitur dari PRD masih dalam pengembangan atau belum memiliki UI
 ## Gaps & Catatan
 
 Fitur berikut masih belum sepenuhnya diimplementasikan (bukan bug, tapi rekurangan/PRD gap):
-- **Registrasi UI pemilik** — hanya tersedia via API (`POST /api/auth/register`). Halaman register khusus pemilik belum dibuat di frontend (halaman `/register.html` saat ini untuk **penghuni**).
+- **Registrasi UI pemilik** — sudah tersedia: `/register-owner.html` (tautan dari halaman login) memanggil `POST /api/auth/register` dan langsung masuk ke dashboard pemilik.
 - **Informasi rekening tujuan transfer di UI** — sudah terintegrasi: pemilik mengisi di halaman Pengaturan, penghuni melihat di Beranda.
-- **Pencarian nama** pada kamar & penghuni — sudah ditambahkan filter `?q=` di backend (`/api/rooms?q=...` dan `/api/tenants?q=...`), namun UI input pencarian belum sepenuhnya dihubungkan di semua halaman.
+- **Pencarian nama** pada kamar & penghuni — sudah terintegrasi: input pencarian di halaman Kamar (`?q=` nomor/tipe) dan Penghuni (`?q=` nama/email, bisa gabung filter status).
 - **Reminder berkelanjutan** — sudah diperluas: H-3, hari-H, dan setiap hari selama menunggak (H+1 dan seterusnya), dengan anti-duplikat 1x per tagihan per hari.
 - **Registrasi mandiri penghuni** — sudah tersedia: halaman `/register.html` (tautan "Daftar sebagai penghuni" di halaman login) membuat akun `tenant` tanpa kamar. Akun baru muncul di menu Penghuni pada kartu **Penghuni terdaftar mandiri**; pemilik klik **Tempatkan** untuk memberi kamar. Akun yang sudah terdaftar otomatis dipakai ulang (tidak membuat akun ganda).
-- **Backup & restore harian** — skrip sudah dibuat (`scripts/backup.sh`, `scripts/restore.sh`) namun belum dijadwalkan (cron) di production.
+- **Backup & restore harian** — skrip backup/restore tersedia, penjadwalan produksi dibantu `scripts/install-backup-cron.sh` (idempoten; cron aktif perlu dipasang di VPS).
 
 ## Kontribusi
 
